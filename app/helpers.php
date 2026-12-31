@@ -19,7 +19,11 @@ spl_autoload_register(static function (string $class): void {
         return;
     }
     $relative = str_replace('\\', '/', substr($class, strlen($prefix)));
-    $file = dirname(__DIR__) . '/app/' . $relative . '.php';
+    $segments = explode('/', $relative);
+    $filename = array_pop($segments);
+    $directories = array_map('strtolower', $segments);
+    $path = $directories ? implode('/', $directories) . '/' . $filename : $filename;
+    $file = dirname(__DIR__) . '/app/' . $path . '.php';
     if (is_file($file)) {
         require $file;
     }
