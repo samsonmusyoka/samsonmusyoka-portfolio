@@ -1,0 +1,30 @@
+server {
+    listen 80;
+    server_name samsonmusyoka.dev;
+    root /var/www/portfolio/public;
+    index index.php;
+
+    location / {
+        try_files $uri $uri/ /index.php?$query_string;
+    }
+
+    location = /robots.txt { try_files "" /index.php?$query_string; }
+    location = /llms.txt { try_files "" /index.php?$query_string; }
+    location = /sitemap.xml { try_files "" /index.php?$query_string; }
+
+    location ~ \.php$ {
+        include fastcgi_params;
+        fastcgi_pass unix:/run/php/php8.2-fpm.sock;
+        fastcgi_param SCRIPT_FILENAME $document_root$fastcgi_script_name;
+    }
+
+    location ~* \.(css|js|webp|avif|jpg|jpeg|png|svg|woff2|mp4|webm)$ {
+        expires 6M;
+        add_header Cache-Control "public";
+        try_files $uri =404;
+    }
+
+    location ~ /\.(?!well-known) {
+        deny all;
+    }
+}

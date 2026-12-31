@@ -1,0 +1,8 @@
+.tools/
+.git/
+vendor/
+storage/logs/*
+storage/cache/*
+storage/backups/*
+public/assets/uploads/*
+.env

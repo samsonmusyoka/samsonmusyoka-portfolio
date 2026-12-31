@@ -1,0 +1,25 @@
+{
+  "name": "samsonmusyoka/portfolio",
+  "description": "Server-rendered PHP portfolio and CMS for Samson Musyoka",
+  "type": "project",
+  "license": "MIT",
+  "require": {
+    "php": "^8.2",
+    "ext-pdo": "*",
+    "ext-json": "*",
+    "ext-mbstring": "*"
+  },
+  "autoload": {
+    "psr-4": {
+      "App\\": "app/"
+    }
+  },
+  "scripts": {
+    "test": "php tests/run.php",
+    "test:integration": "php tests/integration.php",
+    "audit:security": "python tests/security_audit.py"
+  },
+  "config": {
+    "sort-packages": true
+  }
+}

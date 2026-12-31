@@ -1,0 +1,4 @@
+<article class="card project-card" data-reveal>
+  <a href="/projects/<?= e($project['slug']) ?>" aria-label="Read <?= e($project['title']) ?>"><img src="<?= e($project['cover_image'] ?: '/assets/img/projects/landing-zone.svg') ?>" alt="<?= e($project['title']) ?> project illustration" width="640" height="400" loading="lazy"></a>
+  <div class="project-body"><div class="project-meta"><span><?= e($project['category']) ?></span><span><?= e($project['year']) ?></span></div><h3><a href="/projects/<?= e($project['slug']) ?>"><?= e($project['title']) ?></a></h3><p><?= e($project['summary']) ?></p><div class="tag-row"><?php foreach (array_slice(json_decode((string)$project['tech_stack'], true) ?: [], 0, 3) as $tech): ?><span class="tag"><?= e($tech) ?></span><?php endforeach; ?></div></div>
+</article>

@@ -1,0 +1,5 @@
+Pillow>=11.0
+imageio-ffmpeg>=0.6
+reportlab>=4.0
+rjsmin>=1.2
+rcssmin>=1.1

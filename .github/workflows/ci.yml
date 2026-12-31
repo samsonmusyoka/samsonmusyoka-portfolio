@@ -1,0 +1,103 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  mysql:
+    runs-on: ubuntu-latest
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_ROOT_PASSWORD: root
+          MYSQL_DATABASE: portfolio
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h localhost -proot"
+          --health-interval=5s
+          --health-timeout=5s
+          --health-retries=20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: pdo_mysql, mbstring, fileinfo, openssl
+          coverage: none
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Lint PHP
+        run: find app config public tests -name '*.php' -print0 | xargs -0 -n1 php -l
+      - name: Unit tests
+        run: php tests/run.php
+      - name: Security audit
+        run: python tests/security_audit.py
+      - name: Import database
+        run: |
+          mysql -h127.0.0.1 -P3306 -uroot -proot portfolio < database/schema.sql
+          mysql -h127.0.0.1 -P3306 -uroot -proot portfolio < database/seed.sql
+      - name: Integration tests
+        env:
+          DB_DRIVER: mysql
+          DB_HOST: 127.0.0.1
+          DB_PORT: '3306'
+          DB_NAME: portfolio
+          DB_USER: root
+          DB_PASSWORD: root
+        run: php tests/integration.php
+      - name: HTTP smoke tests
+        env:
+          APP_URL: http://127.0.0.1:8080
+          DB_DRIVER: mysql
+          DB_HOST: 127.0.0.1
+          DB_PORT: '3306'
+          DB_NAME: portfolio
+          DB_USER: root
+          DB_PASSWORD: root
+        run: |
+          php -S 127.0.0.1:8080 -t public tests/dev_server.php > /tmp/portfolio-php.log 2>&1 &
+          for i in $(seq 1 30); do curl -sf http://127.0.0.1:8080/ >/dev/null && break; sleep 1; done
+          python tests/http_smoke.py http://127.0.0.1:8080
+
+  postgres:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:15
+        env:
+          POSTGRES_DB: portfolio
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd="pg_isready -U postgres -d portfolio"
+          --health-interval=5s
+          --health-timeout=5s
+          --health-retries=20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: pdo_pgsql, mbstring, fileinfo, openssl
+          coverage: none
+      - name: Import PostgreSQL database
+        run: |
+          PGPASSWORD=postgres psql -h127.0.0.1 -U postgres -d portfolio -f database/schema.postgres.sql
+          PGPASSWORD=postgres psql -h127.0.0.1 -U postgres -d portfolio -f database/seed.postgres.sql
+      - name: PostgreSQL integration tests
+        env:
+          DB_DRIVER: pgsql
+          DB_HOST: 127.0.0.1
+          DB_PORT: '5432'
+          DB_NAME: portfolio
+          DB_USER: postgres
+          DB_PASSWORD: postgres
+        run: php tests/integration.php

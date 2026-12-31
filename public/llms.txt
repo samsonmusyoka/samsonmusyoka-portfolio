@@ -1,0 +1,24 @@
+# Samson Musyoka
+
+> Samson Musyoka is a Kenya-based Cloud Engineer, Automation Expert & ICT Consultant. He designs, automates and secures cloud infrastructure for teams worldwide.
+
+## Services
+
+- Cloud Engineering: AWS, Azure and GCP architecture, Kubernetes, Terraform, CI/CD and cloud cost optimisation.
+- Automation: n8n, Make, Zapier, Python, RPA, API integrations and scheduled workflows.
+- ICT Consulting: digital transformation, systems audits, network design, cybersecurity posture and vendor selection.
+
+## Selected projects
+
+- Multi-Cloud Landing Zone for a Nairobi Fintech: Terraform, AWS and Azure with a 38% cost reduction.
+- Zero-Touch Employee Onboarding Automation: n8n, Google Workspace and Slack, saving 14 hours weekly.
+- Kubernetes Migration for a Logistics SaaS: EKS, Helm and Argo CD with 99.95% uptime.
+- Farm-to-Table IoT Dashboard: MQTT, PHP API and Chart.js for 200 sensors.
+- ISO 27001 Readiness Assessment: 120 controls and a six-week remediation roadmap.
+- WhatsApp Business API Integration: PHP and Meta Cloud API processing 40,000 messages monthly.
+
+## Contact
+
+- Website: https://samsonmusyoka.dev/contact
+- Email: hello@samsonmusyoka.dev
+- Location: Kenya, working remotely worldwide.

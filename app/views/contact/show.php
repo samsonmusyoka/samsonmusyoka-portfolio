@@ -1,0 +1,17 @@
+<section class="page-hero"><div class="container"><p class="eyebrow">Contact</p><h1>Let’s discuss what you’re building.</h1><p class="lead">Share a little about your project, system or operational challenge. You’ll receive a clear, no-pressure next step.</p></div></section>
+<section class="section section-soft"><div class="container contact-grid"><div>
+  <?php $flashes = flashes(); if (!empty($flashes)): ?><?php foreach ($flashes as $type => $messages): ?><?php foreach ($messages as $message): ?><div class="toast toast-<?= e($type) ?>"><?= e($message) ?></div><?php endforeach; ?><?php endforeach; ?><?php endif; ?>
+  <form class="form-card" method="post" action="/contact" data-validate>
+    <?= App\Core\CSRF::field() ?>
+    <div class="honeypot" aria-hidden="true"><label for="website">Leave this field empty</label><input id="website" name="website" type="text" tabindex="-1" autocomplete="off"></div>
+    <div class="form-grid">
+      <div class="field"><label for="name">Name *</label><input id="name" name="name" required maxlength="150" autocomplete="name" value="<?= e(old('name')) ?>"></div>
+      <div class="field"><label for="email">Email *</label><input id="email" name="email" type="email" required maxlength="190" autocomplete="email" value="<?= e(old('email')) ?>"></div>
+      <div class="field"><label for="phone">Phone / WhatsApp</label><input id="phone" name="phone" maxlength="50" autocomplete="tel" value="<?= e(old('phone')) ?>"></div>
+      <div class="field"><label for="company">Company</label><input id="company" name="company" maxlength="160" autocomplete="organization" value="<?= e(old('company')) ?>"></div>
+      <div class="field field-full"><label for="service_interest">Service interest</label><select id="service_interest" name="service_interest"><option value="">Not sure yet</option><?php foreach ($services as $service): ?><option value="<?= e($service['title']) ?>" <?= old('service_interest') === $service['title'] ? 'selected' : '' ?>><?= e($service['title']) ?></option><?php endforeach; ?></select></div>
+      <div class="field field-full"><label for="message">How can I help? *</label><textarea id="message" name="message" required minlength="20" maxlength="5000" placeholder="Tell me about your goals, current systems and timeline."><?= e(old('message')) ?></textarea></div>
+      <div class="field field-full"><button class="button" type="submit">Send enquiry <span aria-hidden="true">↗</span></button><p class="small muted">By submitting, you agree to the <a href="/privacy">privacy policy</a>. Typical response time: 1–2 business days.</p></div>
+    </div>
+  </form>
+</div><aside class="sidebar"><div class="card"><h2>Direct contact</h2><div class="contact-item"><div class="contact-icon">@</div><div><strong>Email</strong><p><a href="mailto:hello@samsonmusyoka.dev">hello@samsonmusyoka.dev</a></p></div></div><div class="contact-item"><div class="contact-icon">W</div><div><strong>WhatsApp</strong><p><a href="<?= e($whatsapp) ?>" rel="noopener">Start a conversation</a></p></div></div><div class="contact-item"><div class="contact-icon">◷</div><div><strong>Calendar</strong><p><a href="<?= e($bookingUrl) ?>" rel="noopener">Book a consultation</a></p></div></div></div><div class="card"><h2>Location</h2><p>Kenya · East Africa<br>Remote delivery worldwide</p><p class="small muted">Calls are scheduled across time zones with clear written follow-ups.</p></div></aside></div></section>
