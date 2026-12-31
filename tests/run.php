@@ -9,6 +9,7 @@ use App\Core\Router;
 use App\Core\Sitemap;
 use App\Core\SEO;
 use App\Core\Validator;
+use App\Models\Homepage;
 use App\Services\LoginThrottler;
 use App\Services\SchemaService;
 
@@ -39,6 +40,18 @@ check(LoginThrottler::shouldLock(5), 'Login throttle locks after five failures')
 check(!LoginThrottler::shouldLock(4), 'Login throttle does not lock before five failures');
 check(!LoginThrottler::isLocked(null), 'Login throttle accepts an unlocked account');
 check(LoginThrottler::isLocked(gmdate('Y-m-d H:i:s', time() + 30)), 'Login throttle detects a future lock');
+
+$homepageDefaults = Homepage::defaults();
+check($homepageDefaults['brand']['logo'] === '/assets/img/brand-logo.png', 'Homepage defaults use the uploaded brand logo');
+check($homepageDefaults['social']['github'] === 'https://github.com/samsonmusyoka', 'Homepage defaults use the correct GitHub URL');
+check($homepageDefaults['social']['x'] === 'https://x.com/skmusyoka_', 'Homepage defaults use the correct X URL');
+check(str_contains(Homepage::heroHeading($homepageDefaults), 'cloud infrastructure'), 'Homepage heading helper composes editable headline parts');
+$ordered = Homepage::orderedSections(['sections' => [
+    'cta' => ['enabled' => true, 'order' => 70],
+    'trust' => ['enabled' => true, 'order' => 5],
+    'services' => ['enabled' => true, 'order' => 10],
+]]);
+check(array_key_first($ordered) === 'trust', 'Homepage sections sort by editable order');
 
 $router = new Router();
 $router->add('GET', '/projects/[a-z0-9-]+', static fn(\App\Core\Request $request, string $slug): string => 'project:' . $slug);

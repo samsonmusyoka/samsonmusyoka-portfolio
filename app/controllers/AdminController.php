@@ -8,6 +8,7 @@ use App\Core\Request;
 use App\Core\Response;
 use App\Core\Validator;
 use App\Core\View;
+use App\Models\Homepage;
 use App\Models\Lead;
 use App\Models\MediaAsset;
 use App\Models\Setting;
@@ -384,6 +385,109 @@ final class AdminController
     public function settings(Request $request): string
     {
         return View::render('admin/settings', ['title' => 'Settings', 'settings' => Setting::all(), 'profile' => DB::select('SELECT * FROM profiles WHERE id=1')], 'layouts/admin');
+    }
+
+    public function homepage(Request $request): string
+    {
+        return View::render('admin/homepage', [
+            'title' => 'Homepage Editor',
+            'content' => Homepage::get(),
+        ], 'layouts/admin');
+    }
+
+    public function saveHomepage(Request $request): never
+    {
+        $current = Homepage::get();
+        $defaults = Homepage::defaults();
+        $input = (array)$request->input('content', []);
+        $clean = $current;
+
+        foreach (['name', 'role', 'nav_cta_label', 'nav_cta_url', 'footer_description', 'email', 'newsletter_heading', 'newsletter_button_label', 'newsletter_placeholder', 'footer_explore_heading', 'footer_connect_heading', 'footer_social_heading', 'footer_case_studies_label', 'footer_faq_label', 'footer_cv_label', 'footer_rss_label'] as $field) {
+            if (array_key_exists($field, (array)($input['brand'] ?? []))) {
+                $clean['brand'][$field] = trim((string)$input['brand'][$field]);
+            }
+        }
+        foreach (['linkedin', 'github', 'x', 'youtube', 'credly'] as $field) {
+            if (array_key_exists($field, (array)($input['social'] ?? []))) {
+                $clean['social'][$field] = trim((string)$input['social'][$field]);
+            }
+        }
+        foreach (['services', 'projects', 'about', 'blog', 'contact'] as $field) {
+            if (array_key_exists($field, (array)($input['navigation'] ?? []))) {
+                $clean['navigation'][$field] = trim((string)$input['navigation'][$field]);
+            }
+        }
+
+        $heroFields = ['availability', 'eyebrow', 'heading_before', 'heading_highlight', 'heading_after', 'subheading', 'primary_cta_label', 'primary_cta_url', 'secondary_cta_label', 'secondary_cta_url'];
+        foreach ($heroFields as $field) {
+            if (array_key_exists($field, (array)($input['hero'] ?? []))) {
+                $clean['hero'][$field] = trim((string)$input['hero'][$field]);
+            }
+        }
+        if (isset($input['hero']['metrics']) && is_array($input['hero']['metrics'])) {
+            $clean['hero']['metrics'] = [];
+            foreach ($input['hero']['metrics'] as $metric) {
+                if (!is_array($metric)) continue;
+                $value = trim((string)($metric['value'] ?? ''));
+                $label = trim((string)($metric['label'] ?? ''));
+                if ($value === '' && $label === '') continue;
+                $clean['hero']['metrics'][] = [
+                    'value' => $value,
+                    'suffix' => trim((string)($metric['suffix'] ?? '')),
+                    'label' => $label,
+                ];
+            }
+        }
+
+        foreach (isset($input['sections']) && is_array($input['sections']) ? $defaults['sections'] : [] as $key => $sectionDefaults) {
+            $sectionInput = (array)($input['sections'][$key] ?? []);
+            $clean['sections'][$key]['enabled'] = isset($sectionInput['enabled']);
+            if (array_key_exists('order', $sectionInput)) $clean['sections'][$key]['order'] = (int)$sectionInput['order'];
+            if (array_key_exists('limit', $sectionDefaults) && array_key_exists('limit', $sectionInput)) {
+                $clean['sections'][$key]['limit'] = max(1, min(12, (int)$sectionInput['limit']));
+            }
+            foreach ($sectionDefaults as $field => $defaultValue) {
+                if (in_array($field, ['enabled', 'order', 'limit', 'items'], true)) continue;
+                if (array_key_exists($field, $sectionInput)) {
+                    $clean['sections'][$key][$field] = trim((string)$sectionInput[$field]);
+                }
+            }
+            if ($key === 'trust' && array_key_exists('items', $sectionInput)) {
+                $items = preg_split('/\R/', (string)$sectionInput['items']) ?: [];
+                $clean['sections'][$key]['items'] = array_values(array_filter(array_map('trim', $items), static fn(string $item): bool => $item !== ''));
+            }
+            if ($key === 'metrics' && isset($sectionInput['items']) && is_array($sectionInput['items'])) {
+                $clean['sections'][$key]['items'] = [];
+                foreach ($sectionInput['items'] as $metric) {
+                    if (!is_array($metric)) continue;
+                    $value = trim((string)($metric['value'] ?? ''));
+                    $label = trim((string)($metric['label'] ?? ''));
+                    if ($value === '' && $label === '') continue;
+                    $clean['sections'][$key]['items'][] = [
+                        'value' => $value,
+                        'suffix' => trim((string)($metric['suffix'] ?? '')),
+                        'label' => $label,
+                    ];
+                }
+            }
+        }
+
+        if ($file = $request->file('logo')) {
+            $path = (new MediaService())->upload($file, 'image');
+            if (!$path) {
+                flash('error', 'Logo upload failed. Use JPG, PNG, WebP or AVIF under 5 MB.');
+                redirect('/admin/homepage');
+            }
+            $clean['brand']['logo'] = $path;
+        }
+
+        Homepage::save($clean);
+        Homepage::syncProfileSocials($clean['social']);
+        Setting::set('site_name', $clean['brand']['name']);
+        $this->audit('update', 'homepage', null, ['sections' => array_keys($clean['sections'])]);
+        CacheService::purgeAll();
+        flash('success', 'Homepage updated. Public cache purged.');
+        redirect('/admin/homepage');
     }
 
     public function saveSettings(Request $request): never

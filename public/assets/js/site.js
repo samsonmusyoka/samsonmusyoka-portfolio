@@ -85,9 +85,12 @@
   }
 
   document.querySelectorAll('[data-counter]').forEach(el => {
-    const target = Number(el.dataset.counter);
+    const rawTarget = el.dataset.counter || '';
+    const target = Number(rawTarget);
     const suffix = el.dataset.suffix || '';
-    if (reduced.matches || Number.isNaN(target)) { el.textContent = target + suffix; return; }
+    const fallback = el.textContent;
+    if (reduced.matches || Number.isNaN(target)) { el.textContent = fallback; return; }
+    const decimals = (rawTarget.split('.')[1] || '').length;
     let started = false;
     const run = () => {
       if (started) return;
@@ -95,7 +98,8 @@
       const start = performance.now();
       const tick = now => {
         const progress = Math.min((now - start) / 1200, 1);
-        el.textContent = Math.round(target * (1 - Math.pow(1 - progress, 3))) + suffix;
+        const current = target * (1 - Math.pow(1 - progress, 3));
+        el.textContent = current.toFixed(decimals) + suffix;
         if (progress < 1) requestAnimationFrame(tick);
       };
       requestAnimationFrame(tick);

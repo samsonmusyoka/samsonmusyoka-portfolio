@@ -11,7 +11,7 @@ INSERT INTO profiles (name, title, bio, email, phone, location, socials, cv_file
 ('Samson Musyoka', 'Cloud Engineer, Automation Expert & ICT Consultant',
 'I design, automate and secure cloud infrastructure that lets teams ship faster. Based in Kenya and working remotely worldwide, I help organisations modernise systems, remove repetitive operations and build reliable digital foundations. My work combines hands-on cloud architecture, pragmatic automation and clear ICT advisory support.',
 'hello@samsonmusyoka.dev', '+254700000000', 'Kenya',
-json_build_object('linkedin','https://www.linkedin.com/in/samsonmusyoka','github','https://github.com/samsonmusyoka','x','https://x.com/samsonmusyoka','youtube','https://www.youtube.com/@samsonmusyoka','credly','https://www.credly.com/users/samsonmusyoka'),
+json_build_object('linkedin','https://www.linkedin.com/in/samsonmusyoka','github','https://github.com/samsonmusyoka','x','https://x.com/skmusyoka_','youtube','https://www.youtube.com/@samsonmusyoka','credly','https://www.credly.com/users/samsonmusyoka'),
 NULL, 'Available for select projects', 1, 1);
 
 INSERT INTO services (slug, title, summary, body, icon, deliverables, is_published, sort_order, meta_title, meta_description, created_by, updated_by) VALUES
@@ -107,6 +107,7 @@ INSERT INTO media_assets (filename, provider, creator, source_url, license, lice
 
 INSERT INTO settings ("key", value, created_by, updated_by) VALUES
 ('site_name', 'Samson Musyoka', 1, 1),
+('homepage_content', '{}', 1, 1),
 ('default_availability', 'Available for select projects', 1, 1),
 ('whatsapp_url', 'https://wa.me/254700000000', 1, 1),
 ('booking_url', 'https://cal.com/samsonmusyoka', 1, 1),

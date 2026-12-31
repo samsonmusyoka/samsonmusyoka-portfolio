@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """End-to-end HTTP smoke tests against a running local server and seeded DB."""
 import json
+import html
 import re
 import sys
 import urllib.error
@@ -43,6 +44,8 @@ def csrf(html):
 status, home, _ = request('/')
 check(status == 200, 'Homepage returns 200')
 check('Samson Musyoka' in home and 'Cloud Engineer' in home, 'Homepage is server-rendered with identity copy')
+check('/assets/img/brand-logo.png' in home, 'Homepage renders the uploaded brand logo')
+check('https://x.com/skmusyoka_' in home, 'Homepage renders the correct X profile')
 check('<link rel="canonical"' in home and 'property="og:title"' in home and 'name="twitter:card"' in home, 'Homepage includes canonical and social metadata')
 check('application/ld+json' in home, 'Homepage includes JSON-LD')
 graphs = re.findall(r'<script type="application/ld\+json">(.*?)</script>', home, re.S)
@@ -51,6 +54,10 @@ if graphs:
     graph = json.loads(graphs[0])
     types = {node.get('@type') for node in graph.get('@graph', [])}
     check({'Person', 'ProfessionalService', 'WebSite', 'FAQPage'}.issubset(types), 'Homepage graph has required connected nodes')
+    organization = next((node for node in graph['@graph'] if node.get('@type') == 'ProfessionalService'), {})
+    person = next((node for node in graph['@graph'] if node.get('@type') == 'Person'), {})
+    check(str(organization.get('logo', '')).endswith('/assets/img/brand-logo.png'), 'Schema uses the uploaded brand logo')
+    check('https://x.com/skmusyoka_' in person.get('sameAs', []), 'Schema uses the correct X profile')
 
 for path, needle in [('/services/cloud-engineering', 'Cloud Engineering'), ('/projects/multi-cloud-landing-zone', 'Multi-Cloud Landing Zone'), ('/blog/zero-touch-onboarding', 'Zero-Touch Employee Onboarding'), ('/case-studies/fintech-cloud-cost-optimisation', 'Nairobi Fintech')]:
     status, body, _ = request(path)
@@ -78,6 +85,29 @@ status, _, headers = request('/admin/login', {'_token': token, 'email': 'admin@s
 check(status in (200, 301, 302, 303, 307, 308), 'Seeded admin can log in')
 status, dashboard, _ = request('/admin')
 check(status == 200 and 'Dashboard' in dashboard, 'Authenticated admin dashboard renders')
+
+status, editor, _ = request('/admin/homepage')
+check(status == 200 and 'Homepage Editor' in editor, 'Homepage editor renders for authenticated admin')
+token = csrf(editor)
+availability_match = re.search(r'id="hero-availability"[^>]*value="([^"]*)"', editor)
+original_availability = html.unescape(availability_match.group(1)) if availability_match else 'Available for select projects'
+status, _, _ = request('/admin/homepage', {
+    '_token': token,
+    'content[brand][name]': 'Samson Musyoka',
+    'content[hero][availability]': 'HTTP Smoke Availability',
+    'content[hero][heading_before]': 'I design, automate and secure',
+})
+check(status in (200, 301, 302, 303, 307, 308), 'Admin can save homepage content')
+status, updated_home, _ = request('/')
+check('HTTP Smoke Availability' in updated_home, 'Homepage displays saved admin content')
+status, editor, _ = request('/admin/homepage')
+token = csrf(editor)
+request('/admin/homepage', {
+    '_token': token,
+    'content[brand][name]': 'Samson Musyoka',
+    'content[hero][availability]': original_availability,
+    'content[hero][heading_before]': 'I design, automate and secure',
+})
 
 status, new_project, _ = request('/admin/projects/new')
 token = csrf(new_project)

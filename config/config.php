@@ -42,7 +42,7 @@ return [
         'availability' => 'Available for select projects',
         'linkedin' => 'https://www.linkedin.com/in/samsonmusyoka',
         'github' => 'https://github.com/samsonmusyoka',
-        'x' => 'https://x.com/samsonmusyoka',
+        'x' => 'https://x.com/skmusyoka_',
         'youtube' => 'https://www.youtube.com/@samsonmusyoka',
         'credly' => 'https://www.credly.com/users/samsonmusyoka',
     ],

@@ -9,6 +9,7 @@ use App\Core\Response;
 use App\Core\Sitemap;
 use App\Core\View;
 use App\Models\FAQ;
+use App\Models\Homepage;
 use App\Models\MediaAsset;
 use App\Models\Post;
 use App\Models\Project;
@@ -27,14 +28,25 @@ final class HomeController
         return $cache->remember('page:' . $request->path(), (int)config('cache.ttl'), function (): string {
             $seo = (new SeoService())->forPage('home');
             $schema = (new SchemaService())->homeGraph();
+            $homepage = Homepage::get();
+            $sections = Homepage::orderedSections($homepage);
+            $limits = [
+                'services' => (int)($homepage['sections']['services']['limit'] ?? 3),
+                'projects' => (int)($homepage['sections']['projects']['limit'] ?? 3),
+                'testimonials' => (int)($homepage['sections']['testimonials']['limit'] ?? 3),
+                'insights' => (int)($homepage['sections']['insights']['limit'] ?? 3),
+                'faq' => (int)($homepage['sections']['faq']['limit'] ?? 8),
+            ];
             return View::render('home/home', [
                 'seo' => $seo,
                 'schema' => SchemaService::script($schema),
-                'services' => Service::published(),
-                'projects' => Project::featured(3),
-                'posts' => Post::latest(3),
-                'testimonials' => Testimonial::published(),
-                'faqs' => FAQ::published(),
+                'homepage' => $homepage,
+                'sections' => $sections,
+                'services' => array_slice(Service::published(), 0, $limits['services']),
+                'projects' => Project::featured($limits['projects']),
+                'posts' => Post::latest($limits['insights']),
+                'testimonials' => array_slice(Testimonial::published(), 0, $limits['testimonials']),
+                'faqs' => array_slice(FAQ::published(), 0, $limits['faq']),
                 'hero' => MediaAsset::hero(),
                 'bookingUrl' => Setting::get('booking_url', 'https://cal.com/samsonmusyoka'),
             ]);

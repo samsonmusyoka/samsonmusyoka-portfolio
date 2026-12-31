@@ -1,0 +1,90 @@
+<?php
+$value = static function (string $path, mixed $default = '') use ($content): string {
+    $current = $content;
+    foreach (explode('.', $path) as $segment) {
+        if (!is_array($current) || !array_key_exists($segment, $current)) return (string)$default;
+        $current = $current[$segment];
+    }
+    return (string)$current;
+};
+$sectionOrder = ['trust', 'services', 'projects', 'metrics', 'testimonials', 'insights', 'faq', 'cta'];
+?>
+<div class="page-head"><div><h1>Homepage Editor</h1><p>Control every content block on the front page. Projects, posts, services, testimonials and FAQs remain managed in their own sections.</p></div><a class="button button-ghost" href="/" target="_blank" rel="noopener">View homepage ↗</a></div>
+<form method="post" action="/admin/homepage" enctype="multipart/form-data">
+<?= App\Core\CSRF::field() ?>
+<div class="panel"><h2>Brand & navigation</h2><div class="form-grid">
+  <div class="field"><label for="brand-name">Brand name</label><input id="brand-name" name="content[brand][name]" value="<?= e($value('brand.name')) ?>"></div>
+  <div class="field"><label for="brand-role">Brand role line</label><input id="brand-role" name="content[brand][role]" value="<?= e($value('brand.role')) ?>"></div>
+  <div class="field"><label for="brand-email">Public email</label><input id="brand-email" name="content[brand][email]" type="email" value="<?= e($value('brand.email')) ?>"></div>
+  <div class="field"><label for="nav-cta">Navigation button label</label><input id="nav-cta" name="content[brand][nav_cta_label]" value="<?= e($value('brand.nav_cta_label')) ?>"></div>
+  <div class="field"><label for="nav-cta-url">Navigation button URL</label><input id="nav-cta-url" name="content[brand][nav_cta_url]" value="<?= e($value('brand.nav_cta_url')) ?>"></div>
+  <div class="field field-full"><label for="footer-description">Footer description</label><textarea id="footer-description" name="content[brand][footer_description]"><?= e($value('brand.footer_description')) ?></textarea></div>
+  <div class="field field-full"><label for="newsletter-heading">Newsletter heading</label><input id="newsletter-heading" name="content[brand][newsletter_heading]" value="<?= e($value('brand.newsletter_heading')) ?>"></div>
+  <div class="field"><label for="newsletter-button">Newsletter button label</label><input id="newsletter-button" name="content[brand][newsletter_button_label]" value="<?= e($value('brand.newsletter_button_label')) ?>"></div>
+  <div class="field"><label for="newsletter-placeholder">Newsletter placeholder</label><input id="newsletter-placeholder" name="content[brand][newsletter_placeholder]" value="<?= e($value('brand.newsletter_placeholder')) ?>"></div>
+  <div class="field field-full"><label for="logo">Logo upload</label><input id="logo" name="logo" type="file" accept="image/*"><small>Current: <?= e($value('brand.logo')) ?>. Recommended square PNG, WebP or JPG.</small></div>
+</div></div>
+<div class="panel"><h2>Footer labels</h2><div class="form-grid">
+  <div class="field"><label for="footer-explore">Explore heading</label><input id="footer-explore" name="content[brand][footer_explore_heading]" value="<?= e($value('brand.footer_explore_heading')) ?>"></div>
+  <div class="field"><label for="footer-connect">Connect heading</label><input id="footer-connect" name="content[brand][footer_connect_heading]" value="<?= e($value('brand.footer_connect_heading')) ?>"></div>
+  <div class="field"><label for="footer-social">Social heading</label><input id="footer-social" name="content[brand][footer_social_heading]" value="<?= e($value('brand.footer_social_heading')) ?>"></div>
+  <div class="field"><label for="footer-case-studies">Case studies label</label><input id="footer-case-studies" name="content[brand][footer_case_studies_label]" value="<?= e($value('brand.footer_case_studies_label')) ?>"></div>
+  <div class="field"><label for="footer-faq">FAQ label</label><input id="footer-faq" name="content[brand][footer_faq_label]" value="<?= e($value('brand.footer_faq_label')) ?>"></div>
+  <div class="field"><label for="footer-cv">CV label</label><input id="footer-cv" name="content[brand][footer_cv_label]" value="<?= e($value('brand.footer_cv_label')) ?>"></div>
+  <div class="field"><label for="footer-rss">RSS label</label><input id="footer-rss" name="content[brand][footer_rss_label]" value="<?= e($value('brand.footer_rss_label')) ?>"></div>
+</div></div>
+<div class="panel"><h2>Social links</h2><div class="form-grid">
+  <div class="field"><label for="social-linkedin">LinkedIn URL</label><input id="social-linkedin" name="content[social][linkedin]" type="url" value="<?= e($value('social.linkedin')) ?>"></div>
+  <div class="field"><label for="social-github">GitHub URL</label><input id="social-github" name="content[social][github]" type="url" value="<?= e($value('social.github')) ?>"></div>
+  <div class="field"><label for="social-x">X URL</label><input id="social-x" name="content[social][x]" type="url" value="<?= e($value('social.x')) ?>"></div>
+  <div class="field"><label for="social-youtube">YouTube URL</label><input id="social-youtube" name="content[social][youtube]" type="url" value="<?= e($value('social.youtube')) ?>"></div>
+  <div class="field"><label for="social-credly">Credly URL</label><input id="social-credly" name="content[social][credly]" type="url" value="<?= e($value('social.credly')) ?>"></div>
+</div></div>
+<div class="panel"><h2>Navigation labels</h2><div class="form-grid">
+  <div class="field"><label for="nav-services">Services</label><input id="nav-services" name="content[navigation][services]" value="<?= e($value('navigation.services')) ?>"></div>
+  <div class="field"><label for="nav-projects">Projects</label><input id="nav-projects" name="content[navigation][projects]" value="<?= e($value('navigation.projects')) ?>"></div>
+  <div class="field"><label for="nav-about">About</label><input id="nav-about" name="content[navigation][about]" value="<?= e($value('navigation.about')) ?>"></div>
+  <div class="field"><label for="nav-blog">Blog</label><input id="nav-blog" name="content[navigation][blog]" value="<?= e($value('navigation.blog')) ?>"></div>
+  <div class="field"><label for="nav-contact">Contact</label><input id="nav-contact" name="content[navigation][contact]" value="<?= e($value('navigation.contact')) ?>"></div>
+</div></div>
+<div class="panel"><h2>Hero</h2><div class="form-grid">
+  <div class="field"><label for="hero-availability">Availability message</label><input id="hero-availability" name="content[hero][availability]" value="<?= e($value('hero.availability')) ?>"></div>
+  <div class="field"><label for="hero-eyebrow">Eyebrow</label><input id="hero-eyebrow" name="content[hero][eyebrow]" value="<?= e($value('hero.eyebrow')) ?>"></div>
+  <div class="field"><label for="hero-before">Headline before highlight</label><input id="hero-before" name="content[hero][heading_before]" value="<?= e($value('hero.heading_before')) ?>"></div>
+  <div class="field"><label for="hero-highlight">Highlighted headline phrase</label><input id="hero-highlight" name="content[hero][heading_highlight]" value="<?= e($value('hero.heading_highlight')) ?>"></div>
+  <div class="field"><label for="hero-after">Headline after highlight</label><input id="hero-after" name="content[hero][heading_after]" value="<?= e($value('hero.heading_after')) ?>"></div>
+  <div class="field"><label for="hero-primary-label">Primary CTA label</label><input id="hero-primary-label" name="content[hero][primary_cta_label]" value="<?= e($value('hero.primary_cta_label')) ?>"></div>
+  <div class="field"><label for="hero-primary-url">Primary CTA URL</label><input id="hero-primary-url" name="content[hero][primary_cta_url]" value="<?= e($value('hero.primary_cta_url')) ?>"></div>
+  <div class="field"><label for="hero-secondary-label">Secondary CTA label</label><input id="hero-secondary-label" name="content[hero][secondary_cta_label]" value="<?= e($value('hero.secondary_cta_label')) ?>"></div>
+  <div class="field"><label for="hero-secondary-url">Secondary CTA URL</label><input id="hero-secondary-url" name="content[hero][secondary_cta_url]" value="<?= e($value('hero.secondary_cta_url')) ?>"></div>
+  <div class="field field-full"><label for="hero-subheading">Hero subheading</label><textarea id="hero-subheading" name="content[hero][subheading]"><?= e($value('hero.subheading')) ?></textarea></div>
+</div>
+<h3 style="margin-top:25px">Hero metrics</h3>
+<div data-repeater="hero-metrics"><div class="repeater-items">
+<?php foreach (($content['hero']['metrics'] ?? []) as $index => $metric): ?>
+  <div class="repeater-row admin-repeater"><div class="field"><label>Value</label><input name="content[hero][metrics][<?= $index ?>][value]" value="<?= e($metric['value'] ?? '') ?>"></div><div class="field"><label>Suffix</label><input name="content[hero][metrics][<?= $index ?>][suffix]" value="<?= e($metric['suffix'] ?? '') ?>"></div><div class="field"><label>Label</label><input name="content[hero][metrics][<?= $index ?>][label]" value="<?= e($metric['label'] ?? '') ?>"></div><button class="button button-small button-danger" type="button" data-remove-repeater>Remove</button></div>
+<?php endforeach; ?>
+</div><button class="button button-small button-ghost" type="button" data-add-repeater="hero-metrics">+ Add metric</button></div>
+<template data-repeater-template="hero-metrics"><div class="repeater-row admin-repeater"><div class="field"><label>Value</label><input name="content[hero][metrics][][value]"></div><div class="field"><label>Suffix</label><input name="content[hero][metrics][][suffix]"></div><div class="field"><label>Label</label><input name="content[hero][metrics][][label]"></div><button class="button button-small button-danger" type="button" data-remove-repeater>Remove</button></div></template>
+</div>
+<div class="panel"><h2>Section visibility & order</h2><p class="muted">Lower numbers appear first. Disable any section you do not want on the homepage.</p><div class="table-wrap"><table><thead><tr><th>Section</th><th>Visible</th><th>Order</th><th>Item limit</th></tr></thead><tbody>
+<?php foreach ($sectionOrder as $key): $section = $content['sections'][$key] ?? []; ?>
+<tr><td><?= e(ucfirst($key)) ?></td><td><label class="check"><input type="checkbox" name="content[sections][<?= e($key) ?>][enabled]" value="1" <?= !empty($section['enabled']) ? 'checked' : '' ?>> Enabled</label></td><td><input type="number" name="content[sections][<?= e($key) ?>][order]" value="<?= e($section['order'] ?? 0) ?>" style="width:90px"></td><td><?php if (isset($section['limit'])): ?><input type="number" min="1" max="12" name="content[sections][<?= e($key) ?>][limit]" value="<?= e($section['limit']) ?>" style="width:90px"><?php else: ?><span class="muted">—</span><?php endif; ?></td></tr>
+<?php endforeach; ?>
+</tbody></table></div></div>
+<div class="panel"><h2>Trust bar</h2><div class="field"><label for="trust-label">Label</label><input id="trust-label" name="content[sections][trust][label]" value="<?= e($value('sections.trust.label')) ?>"></div><div class="field" style="margin-top:15px"><label for="trust-items">Technologies / clients — one per line</label><textarea id="trust-items" name="content[sections][trust][items]" class="code"><?= e(implode("\n", $content['sections']['trust']['items'] ?? [])) ?></textarea></div></div>
+<div class="panel"><h2>Services section</h2><div class="form-grid"><div class="field"><label>Eyebrow</label><input name="content[sections][services][eyebrow]" value="<?= e($value('sections.services.eyebrow')) ?>"></div><div class="field"><label>Button label</label><input name="content[sections][services][button_label]" value="<?= e($value('sections.services.button_label')) ?>"></div><div class="field field-full"><label>Title</label><textarea name="content[sections][services][title]"><?= e($value('sections.services.title')) ?></textarea></div><div class="field field-full"><label>Description</label><textarea name="content[sections][services][description]"><?= e($value('sections.services.description')) ?></textarea></div><div class="field field-full"><label>Button URL</label><input name="content[sections][services][button_url]" value="<?= e($value('sections.services.button_url')) ?>"></div></div></div>
+<div class="panel"><h2>Projects section</h2><div class="form-grid"><div class="field"><label>Eyebrow</label><input name="content[sections][projects][eyebrow]" value="<?= e($value('sections.projects.eyebrow')) ?>"></div><div class="field"><label>Button label</label><input name="content[sections][projects][button_label]" value="<?= e($value('sections.projects.button_label')) ?>"></div><div class="field field-full"><label>Title</label><textarea name="content[sections][projects][title]"><?= e($value('sections.projects.title')) ?></textarea></div><div class="field field-full"><label>Description</label><textarea name="content[sections][projects][description]"><?= e($value('sections.projects.description')) ?></textarea></div><div class="field field-full"><label>Button URL</label><input name="content[sections][projects][button_url]" value="<?= e($value('sections.projects.button_url')) ?>"></div></div></div>
+<div class="panel"><h2>Results metrics</h2><div data-repeater="results-metrics"><div class="repeater-items">
+<?php foreach (($content['sections']['metrics']['items'] ?? []) as $index => $metric): ?>
+  <div class="repeater-row admin-repeater"><div class="field"><label>Value</label><input name="content[sections][metrics][items][<?= $index ?>][value]" value="<?= e($metric['value'] ?? '') ?>"></div><div class="field"><label>Suffix</label><input name="content[sections][metrics][items][<?= $index ?>][suffix]" value="<?= e($metric['suffix'] ?? '') ?>"></div><div class="field"><label>Label</label><input name="content[sections][metrics][items][<?= $index ?>][label]" value="<?= e($metric['label'] ?? '') ?>"></div><button class="button button-small button-danger" type="button" data-remove-repeater>Remove</button></div>
+<?php endforeach; ?>
+</div><button class="button button-small button-ghost" type="button" data-add-repeater="results-metrics">+ Add result metric</button></div>
+<template data-repeater-template="results-metrics"><div class="repeater-row admin-repeater"><div class="field"><label>Value</label><input name="content[sections][metrics][items][][value]"></div><div class="field"><label>Suffix</label><input name="content[sections][metrics][items][][suffix]"></div><div class="field"><label>Label</label><input name="content[sections][metrics][items][][label]"></div><button class="button button-small button-danger" type="button" data-remove-repeater>Remove</button></div></template>
+</div>
+<div class="panel"><h2>Testimonials section</h2><div class="form-grid"><div class="field"><label>Eyebrow</label><input name="content[sections][testimonials][eyebrow]" value="<?= e($value('sections.testimonials.eyebrow')) ?>"></div><div class="field field-full"><label>Title</label><textarea name="content[sections][testimonials][title]"><?= e($value('sections.testimonials.title')) ?></textarea></div><div class="field field-full"><label>Description</label><textarea name="content[sections][testimonials][description]"><?= e($value('sections.testimonials.description')) ?></textarea></div></div></div>
+<div class="panel"><h2>Insights section</h2><div class="form-grid"><div class="field"><label>Eyebrow</label><input name="content[sections][insights][eyebrow]" value="<?= e($value('sections.insights.eyebrow')) ?>"></div><div class="field"><label>Button label</label><input name="content[sections][insights][button_label]" value="<?= e($value('sections.insights.button_label')) ?>"></div><div class="field field-full"><label>Title</label><textarea name="content[sections][insights][title]"><?= e($value('sections.insights.title')) ?></textarea></div><div class="field field-full"><label>Description</label><textarea name="content[sections][insights][description]"><?= e($value('sections.insights.description')) ?></textarea></div><div class="field field-full"><label>Button URL</label><input name="content[sections][insights][button_url]" value="<?= e($value('sections.insights.button_url')) ?>"></div></div></div>
+<div class="panel"><h2>FAQ section</h2><div class="form-grid"><div class="field"><label>Eyebrow</label><input name="content[sections][faq][eyebrow]" value="<?= e($value('sections.faq.eyebrow')) ?>"></div><div class="field field-full"><label>Title</label><textarea name="content[sections][faq][title]"><?= e($value('sections.faq.title')) ?></textarea></div><div class="field field-full"><label>Description</label><textarea name="content[sections][faq][description]"><?= e($value('sections.faq.description')) ?></textarea></div></div></div>
+<div class="panel"><h2>Final call to action</h2><div class="form-grid"><div class="field"><label>Eyebrow</label><input name="content[sections][cta][eyebrow]" value="<?= e($value('sections.cta.eyebrow')) ?>"></div><div class="field field-full"><label>Title</label><textarea name="content[sections][cta][title]"><?= e($value('sections.cta.title')) ?></textarea></div><div class="field field-full"><label>Description</label><textarea name="content[sections][cta][description]"><?= e($value('sections.cta.description')) ?></textarea></div><div class="field"><label>Primary CTA label</label><input name="content[sections][cta][primary_cta_label]" value="<?= e($value('sections.cta.primary_cta_label')) ?>"></div><div class="field"><label>Primary CTA URL</label><input name="content[sections][cta][primary_cta_url]" value="<?= e($value('sections.cta.primary_cta_url')) ?>"></div><div class="field"><label>Secondary CTA label</label><input name="content[sections][cta][secondary_cta_label]" value="<?= e($value('sections.cta.secondary_cta_label')) ?>"></div><div class="field"><label>Secondary CTA URL</label><input name="content[sections][cta][secondary_cta_url]" value="<?= e($value('sections.cta.secondary_cta_url')) ?>"></div></div></div>
+<button class="button" type="submit">Save homepage</button>
+</form>

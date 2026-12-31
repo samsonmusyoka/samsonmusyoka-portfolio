@@ -5,6 +5,7 @@ require dirname(__DIR__) . '/app/helpers.php';
 
 use App\Core\DB;
 use App\Core\Sitemap;
+use App\Models\Homepage;
 use App\Models\Post;
 use App\Models\Project;
 use App\Models\Service;
@@ -31,6 +32,8 @@ verify((int)DB::scalar('SELECT COUNT(*) FROM posts WHERE is_published=1') >= 3, 
 verify((int)DB::scalar('SELECT COUNT(*) FROM case_studies WHERE is_published=1') >= 3, 'Seed contains three case studies');
 verify((int)DB::scalar('SELECT COUNT(*) FROM faqs WHERE is_published=1') >= 8, 'Seed contains eight FAQs');
 verify(password_verify('ChangeMe!2026', (string)DB::scalar('SELECT password_hash FROM users WHERE email=?', ['admin@samsonmusyoka.dev'])), 'Seeded admin password verifies');
+verify(Homepage::get()['brand']['logo'] === '/assets/img/brand-logo.png', 'Homepage CMS defaults load the brand logo');
+verify(Homepage::get()['social']['x'] === 'https://x.com/skmusyoka_', 'Homepage CMS defaults load the correct X profile');
 
 $sitemap = (new Sitemap())->build();
 foreach (Service::published() as $service) verify(str_contains($sitemap, '/services/' . $service['slug']), 'Sitemap includes service ' . $service['slug']);

@@ -4,6 +4,7 @@ declare(strict_types=1);
 namespace App\Services;
 
 use App\Core\DB;
+use App\Models\Homepage;
 
 final class SchemaService
 {
@@ -16,7 +17,7 @@ final class SchemaService
 
     private function person(array $profile): array
     {
-        $socials = json_decode((string)$profile['socials'], true) ?: [];
+        $socials = Homepage::get()['social'] ?? json_decode((string)$profile['socials'], true) ?: [];
         return [
             '@type' => 'Person',
             '@id' => $this->base . '/#person',
@@ -37,6 +38,9 @@ final class SchemaService
         $profile ??= DB::select('SELECT * FROM profiles WHERE id=1') ?? [];
         $services ??= DB::all('SELECT slug,title,summary,deliverables FROM services WHERE is_published=1 ORDER BY sort_order');
         $faqs ??= DB::all('SELECT question,answer FROM faqs WHERE is_published=1 ORDER BY sort_order');
+        $homepage = Homepage::get();
+        $brand = $homepage['brand'];
+        $hero = $homepage['hero'];
         $offers = [];
         foreach ($services as $service) {
             $offers[] = [
@@ -49,10 +53,10 @@ final class SchemaService
             [
                 '@type' => 'ProfessionalService',
                 '@id' => $this->base . '/#organization',
-                'name' => 'Samson Musyoka',
-                'description' => 'Cloud engineering, automation and ICT consulting services delivered from Kenya to clients worldwide.',
+                'name' => $brand['name'],
+                'description' => $hero['subheading'],
                 'url' => $this->base . '/',
-                'logo' => $this->base . '/assets/img/logo.svg',
+                'logo' => $this->base . ($brand['logo'] ?? '/assets/img/brand-logo.png'),
                 'founder' => ['@id' => $this->base . '/#person'],
                 'areaServed' => [['@type' => 'Country', 'name' => 'Kenya'], ['@type' => 'Place', 'name' => 'Worldwide']],
                 'priceRange' => 'Contact for a project quote',
@@ -62,7 +66,7 @@ final class SchemaService
             [
                 '@type' => 'WebSite',
                 '@id' => $this->base . '/#website',
-                'name' => 'Samson Musyoka',
+                'name' => $brand['name'],
                 'url' => $this->base . '/',
                 'publisher' => ['@id' => $this->base . '/#organization'],
                 'potentialAction' => ['@type' => 'SearchAction', 'target' => ['@type' => 'EntryPoint', 'urlTemplate' => $this->base . '/search?q={search_term_string}'], 'query-input' => 'required name=search_term_string'],
@@ -71,7 +75,7 @@ final class SchemaService
                 '@type' => 'WebPage',
                 '@id' => $this->base . '/#webpage',
                 'url' => $this->base . '/',
-                'name' => 'Samson Musyoka — Cloud Engineer & ICT Consultant Kenya',
+                'name' => Homepage::heroHeading($homepage),
                 'isPartOf' => ['@id' => $this->base . '/#website'],
                 'about' => ['@id' => $this->base . '/#person'],
             ],

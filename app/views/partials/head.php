@@ -21,7 +21,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="<?= e(App\Models\Homepage::get()['brand']['logo']) ?>">
 <link rel="stylesheet" href="<?= asset('assets/css/site.min.css') ?>">
 <link rel="alternate" type="application/rss+xml" title="Samson Musyoka insights" href="<?= url('/rss') ?>">
 <?php if (($seo['canonical'] ?? '') === url('/')): ?><link rel="preload" as="image" href="/assets/posters/hero-cloud.jpg" fetchpriority="high"><?php endif; ?>

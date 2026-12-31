@@ -48,6 +48,8 @@ return [
     ['POST', '/admin/redirects', [App\Controllers\AdminController::class, 'saveRedirect'], 'admin.redirects.save', AuthMiddleware::class, CsrfMiddleware::class],
     ['GET', '/admin/settings', [App\Controllers\AdminController::class, 'settings'], 'admin.settings', AuthMiddleware::class],
     ['POST', '/admin/settings', [App\Controllers\AdminController::class, 'saveSettings'], 'admin.settings.save', AuthMiddleware::class, CsrfMiddleware::class],
+    ['GET', '/admin/homepage', [App\Controllers\AdminController::class, 'homepage'], 'admin.homepage', AuthMiddleware::class],
+    ['POST', '/admin/homepage', [App\Controllers\AdminController::class, 'saveHomepage'], 'admin.homepage.save', AuthMiddleware::class, CsrfMiddleware::class],
     ['POST', '/admin/backup', [App\Controllers\AdminController::class, 'backup'], 'admin.backup', AuthMiddleware::class, CsrfMiddleware::class],
     ['GET', '/admin/activity', [App\Controllers\AdminController::class, 'activity'], 'admin.activity', AuthMiddleware::class],
 ];

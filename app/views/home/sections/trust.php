@@ -1,0 +1,1 @@
+<section class="trust-bar" aria-label="Technologies"><div class="container trust-inner"><span class="trust-label"><?= e($section['label'] ?? '') ?></span><div class="tech-list"><?php foreach (($section['items'] ?? []) as $item): ?><span><?= e($item) ?></span><?php endforeach; ?></div></div></section>

@@ -149,8 +149,11 @@ portfolio/
 
 The CMS is available at `/admin`.
 
+Open `/admin/homepage` to edit the front page hero, branding, social links, metrics, technologies, section order/visibility and calls to action.
+
 | Area | Capabilities |
 |---|---|
+| Homepage | Hero copy, CTAs, metrics, technologies, section order/visibility, results metrics, section copy, branding, logo, navigation labels and social links |
 | Projects | Create/edit/delete, publish/schedule, metrics, tech stack, related service, cover and OG image |
 | Blog | Markdown-style body, tags, cover image, publish date, SEO fields, preview |
 | Services | Body, deliverables, icon, ordering, SEO fields |
